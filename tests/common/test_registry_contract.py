@@ -23,7 +23,7 @@ def endpoint_params(check: str) -> list:
         marks = [getattr(pytest.mark, ep.api)]
         reason = ep.known_issue(check)
         if reason:
-            marks.append(pytest.mark.xfail(strict=True, reason=reason))
+            marks.append(pytest.mark.xfail(strict=True, raises=AssertionError, reason=reason))
         params.append(pytest.param(ep, id=ep.id, marks=marks))
     return params
 

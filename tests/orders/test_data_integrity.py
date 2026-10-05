@@ -74,7 +74,7 @@ def test_total_covers_options(order):
 @pytest.mark.functional
 @pytest.mark.integrity
 @pytest.mark.xfail(
-    strict=True,
+    strict=True, raises=AssertionError,
     reason="F-3: total (113034) != sum of options (16500) and no base price/tax/fee fields are exposed",
 )
 def test_total_fully_itemised(order):

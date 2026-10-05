@@ -38,7 +38,7 @@ def test_unsupported_method_rejected(order_service, method):
     )
 
 
-@pytest.mark.xfail(strict=True, reason="F-2: unsupported methods return 403 Forbidden (HTML) instead of 405")
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="F-2: unsupported methods return 403 Forbidden (HTML) instead of 405")
 def test_unsupported_method_returns_405(order_service):
     """ORD-028: unsupported method returns 405 Method Not Allowed."""
     v.assert_status(order_service.send_order_request("POST", payload={}), 405)

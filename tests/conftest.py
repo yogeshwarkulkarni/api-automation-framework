@@ -19,6 +19,10 @@ def pytest_addoption(parser: pytest.Parser) -> None:
 
 
 def pytest_configure(config: pytest.Config) -> None:
+    try:
+        get_settings(config.getoption("--env"))
+    except ValueError as exc:
+        raise pytest.UsageError(str(exc)) from None
     # Every registered API gets a marker automatically: `pytest -m users` works for a
     # newly scaffolded API without editing pytest.ini.
     for api_name in get_registry().api_names():

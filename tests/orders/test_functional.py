@@ -17,7 +17,7 @@ def test_get_order_returns_200(order_response, order_service):
 
 
 @pytest.mark.smoke
-@pytest.mark.xfail(strict=True, reason="F-1: served as text/plain; charset=utf-8 instead of application/json")
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="F-1: served as text/plain; charset=utf-8 instead of application/json")
 def test_get_order_returns_json_content_type(order_response, order_service):
     """ORD-002: Content-Type is application/json."""
     v.assert_content_type(order_response, order_service.endpoint("get_order").expected_content_type)
