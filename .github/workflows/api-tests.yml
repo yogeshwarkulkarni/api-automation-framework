@@ -1,0 +1,60 @@
+name: api-tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 6 * * *"   # daily drift check against live APIs
+  workflow_dispatch:
+    inputs:
+      env:
+        description: Target environment
+        type: choice
+        options: [qa, dev, prod]
+        default: qa
+      markers:
+        description: Optional pytest -m expression (e.g. "orders and smoke")
+        required: false
+        default: ""
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13"]
+    env:
+      ENV: ${{ inputs.env || 'qa' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install --upgrade pip
+          .venv/bin/pip install -r requirements.txt
+
+      - name: Run tests in parallel
+        run: |
+          MARKERS="${{ inputs.markers }}"
+          .venv/bin/pytest -n auto -v \
+            ${MARKERS:+-m "$MARKERS"} \
+            --html=reports/report.html --self-contained-html \
+            --junitxml=reports/junit.xml
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-test-report-py${{ matrix.python-version }}
+          path: |
+            reports/
+            logs/
+          if-no-files-found: warn

@@ -1,0 +1,37 @@
+# Per-environment settings. Select with ENV=<name> (in .env or the shell) or `pytest --env <name>`.
+environments:
+  dev:
+    timeout_seconds: 15
+    retries: 3
+    backoff_factor: 0.5
+    verify_ssl: true
+    perf:
+      max_response_time_ms: 5000
+      max_payload_bytes: 1048576
+      idempotency_calls: 3
+  qa:
+    timeout_seconds: 10
+    retries: 2
+    backoff_factor: 0.3
+    verify_ssl: true
+    perf:
+      max_response_time_ms: 3000
+      max_payload_bytes: 1048576
+      idempotency_calls: 3
+  prod:
+    timeout_seconds: 10
+    retries: 2
+    backoff_factor: 0.3
+    verify_ssl: true
+    perf:
+      max_response_time_ms: 2000
+      max_payload_bytes: 1048576
+      idempotency_calls: 5
+
+# Base URL per API (key = `base_url_key` in api_registry.yaml) per environment.
+# Keep this section LAST: scripts/new_api.py appends new API blocks to the end of the file.
+base_urls:
+  orders:
+    dev: https://raw.githubusercontent.com/yogeshwarkulkarni/mock-api-json/refs/heads/main
+    qa: https://raw.githubusercontent.com/yogeshwarkulkarni/mock-api-json/refs/heads/main
+    prod: https://raw.githubusercontent.com/yogeshwarkulkarni/mock-api-json/refs/heads/main

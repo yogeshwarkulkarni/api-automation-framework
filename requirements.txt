@@ -1,0 +1,10 @@
+# Runtime + test stack (pinned). Python 3.11+.
+pytest==9.1.1
+requests==2.34.2
+pydantic==2.13.5
+jsonschema==4.26.0
+pytest-html==4.2.0
+pytest-xdist==3.8.0
+responses==0.26.3
+python-dotenv==1.2.4
+PyYAML==6.0.3

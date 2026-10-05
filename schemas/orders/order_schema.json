@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.test/schemas/orders/order_schema.json",
+  "title": "Order envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["order"],
+  "properties": {
+    "order": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "customer", "vehicle", "total"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^TSLA-ORD-\\d{4}-\\d+$"},
+        "customer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "email"],
+          "properties": {
+            "name": {"type": "string", "minLength": 1, "pattern": "\\S"},
+            "email": {"type": "string", "format": "email"}
+          }
+        },
+        "vehicle": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["model", "variant", "year", "specs", "options"],
+          "properties": {
+            "model": {"type": "string", "minLength": 1},
+            "variant": {"type": "string", "minLength": 1},
+            "year": {"type": "integer", "minimum": 2012},
+            "specs": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["range_miles", "horsepower"],
+              "properties": {
+                "range_miles": {"type": "integer", "exclusiveMinimum": 0},
+                "horsepower": {"type": "integer", "exclusiveMinimum": 0}
+              }
+            },
+            "options": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "price"],
+                "properties": {
+                  "name": {"type": "string", "minLength": 1, "pattern": "\\S"},
+                  "price": {"type": "integer", "exclusiveMinimum": 0}
+                }
+              }
+            }
+          }
+        },
+        "total": {"type": "integer", "exclusiveMinimum": 0}
+      }
+    }
+  }
+}

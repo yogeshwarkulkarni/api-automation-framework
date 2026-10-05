@@ -1,0 +1,66 @@
+{
+  "order_ref": "sample.json",
+  "invalid_order_refs": ["does-not-exist.json", "SAMPLE.JSON", "sample.json.bak"],
+  "unsupported_methods": ["POST", "PUT", "PATCH", "DELETE"],
+  "id_pattern": "^TSLA-ORD-\\d{4}-\\d+$",
+  "allowed_models": ["Model S", "Model 3", "Model X", "Model Y", "Cybertruck", "Roadster"],
+  "year_min": 2012,
+  "year_max_offset_from_current": 1,
+  "object_keys": {
+    "$": ["order"],
+    "order": ["id", "customer", "vehicle", "total"],
+    "order.customer": ["name", "email"],
+    "order.vehicle": ["model", "variant", "year", "specs", "options"],
+    "order.vehicle.specs": ["range_miles", "horsepower"],
+    "order.vehicle.options[0]": ["name", "price"]
+  },
+  "field_types": {
+    "order.id": "string",
+    "order.customer.name": "string",
+    "order.customer.email": "string",
+    "order.vehicle.model": "string",
+    "order.vehicle.variant": "string",
+    "order.vehicle.year": "integer",
+    "order.vehicle.specs.range_miles": "integer",
+    "order.vehicle.specs.horsepower": "integer",
+    "order.vehicle.options": "array",
+    "order.vehicle.options[0].name": "string",
+    "order.vehicle.options[0].price": "integer",
+    "order.total": "integer"
+  },
+  "golden_values": {
+    "order.id": "TSLA-ORD-2025-78432",
+    "order.customer.name": "Surya NM",
+    "order.customer.email": "surya@test.com",
+    "order.vehicle.model": "Model S",
+    "order.vehicle.variant": "Plaid",
+    "order.vehicle.year": 2025,
+    "order.vehicle.specs.range_miles": 396,
+    "order.vehicle.specs.horsepower": 1020,
+    "order.vehicle.options": [
+      {"name": "Full Self-Driving", "price": 12000},
+      {"name": "Premium Package", "price": 4500}
+    ],
+    "order.total": 113034
+  },
+  "malformed_bodies": {
+    "truncated": "{\"order\": {\"id\": \"TSLA-ORD-2025-1\"",
+    "empty": "",
+    "html_error_page": "<!DOCTYPE html><html><body>502 Bad Gateway</body></html>",
+    "single_quotes": "{'order': {'id': 'TSLA-ORD-2025-1'}}",
+    "trailing_comma": "{\"order\": {\"id\": \"TSLA-ORD-2025-1\",}}"
+  },
+  "invalid_values": {
+    "id_bad_prefix": ["order.id", "ORD-2025-78432"],
+    "id_non_numeric_seq": ["order.id", "TSLA-ORD-2025-ABC"],
+    "email_no_at": ["order.customer.email", "surya.test.com"],
+    "name_blank": ["order.customer.name", "   "],
+    "year_too_old": ["order.vehicle.year", 2011],
+    "range_zero": ["order.vehicle.specs.range_miles", 0],
+    "horsepower_negative": ["order.vehicle.specs.horsepower", -1],
+    "options_empty": ["order.vehicle.options", []],
+    "option_name_empty": ["order.vehicle.options[0].name", ""],
+    "option_price_zero": ["order.vehicle.options[0].price", 0],
+    "total_negative": ["order.total", -100]
+  }
+}

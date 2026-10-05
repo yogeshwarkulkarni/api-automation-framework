@@ -1,0 +1,33 @@
+# One entry per API. Every endpoint listed here is picked up automatically by
+# tests/common/test_registry_contract.py (smoke + schema + response time).
+#
+# Endpoint fields:
+#   name                   business name, used by services: self.call("<name>")
+#   method / path          path may contain {placeholders}; defaults come from path_params
+#   schema                 path relative to schemas/
+#   expected_status        status for the default (happy-path) call
+#   expected_content_type  media type without parameters
+#   max_response_time_ms   optional override of the env threshold
+#   known_issues           optional {check: reason}; turns that generic check into
+#                          xfail(strict=True). Checks: status, content_type,
+#                          non_empty_body, schema, response_time
+# Auth: {type: none | bearer | api_key | basic, ...}; secrets are env-var NAMES, never values.
+#
+# Keep `apis:` LAST: scripts/new_api.py appends new entries to the end of the file.
+apis:
+  - name: orders
+    description: Tesla vehicle order (static JSON on raw.githubusercontent.com)
+    base_url_key: orders
+    auth:
+      type: none
+    endpoints:
+      - name: get_order
+        method: GET
+        path: /{order_ref}
+        path_params:
+          order_ref: sample.json
+        schema: orders/order_schema.json
+        expected_status: 200
+        expected_content_type: application/json
+        known_issues:
+          content_type: "F-1: raw.githubusercontent.com serves the order as text/plain; charset=utf-8, not application/json"
