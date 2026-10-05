@@ -31,3 +31,15 @@ apis:
         expected_content_type: application/json
         known_issues:
           content_type: "F-1: raw.githubusercontent.com serves the order as text/plain; charset=utf-8, not application/json"
+  - name: users
+    description: Scaffolded from GET https://jsonplaceholder.typicode.com/users/1
+    base_url_key: users
+    auth:
+      type: none
+    endpoints:
+    - name: get_user
+      method: GET
+      path: /users/1
+      schema: users/user_schema.json
+      expected_status: 200
+      expected_content_type: application/json

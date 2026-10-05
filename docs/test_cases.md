@@ -65,3 +65,14 @@ Status column in the run report: `xfail(F-n)` = known API finding, kept strict s
 | ORD-037 | orders | Non-functional | Repeated calls return identical body (idempotency) | N in config | Call N times | All bodies equal | P2 | perf |
 | ORD-038 | orders | Non-functional | Repeated calls return same ETag | N in config | Call N times | All ETags equal and present | P3 | perf |
 | ORD-039 | orders | Non-functional | `X-Content-Type-Options: nosniff` present | — | Read header | `nosniff` | P3 | perf |
+
+## USR — users API (`GET /users/1`) — scaffolded starter set
+
+| ID | API | Category | Title | Preconditions | Steps | Expected | Priority | Marker |
+|----|-----|----------|-------|---------------|-------|----------|----------|--------|
+| USR-001 | users | Smoke | get_user returns 200 | API reachable | Call service | Status 200 | P1 | smoke |
+| USR-002 | users | Contract | Body parses into strict User | — | Parse | No ValidationError | P1 | contract |
+| USR-003 | users | Contract | Body matches inferred JSON schema | — | Validate | 0 errors | P1 | contract |
+| USR-004 | users | Contract | Top-level keys match testdata | — | Compare keys | Exact match | P2 | contract |
+
+(Plus REG-001..006 automatically via `tests/common/test_registry_contract.py`.)

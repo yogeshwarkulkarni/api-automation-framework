@@ -35,3 +35,7 @@ base_urls:
     dev: https://raw.githubusercontent.com/yogeshwarkulkarni/mock-api-json/refs/heads/main
     qa: https://raw.githubusercontent.com/yogeshwarkulkarni/mock-api-json/refs/heads/main
     prod: https://raw.githubusercontent.com/yogeshwarkulkarni/mock-api-json/refs/heads/main
+  users:
+    dev: https://jsonplaceholder.typicode.com
+    qa: https://jsonplaceholder.typicode.com
+    prod: https://jsonplaceholder.typicode.com
