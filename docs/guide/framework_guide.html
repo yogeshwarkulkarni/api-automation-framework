@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>API Automation Framework – Beginner's Guide</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm 18mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #1f2933; margin: 0; }
+  h1 { font-size: 26pt; margin: 0 0 6px; color: #0b3d91; }
+  h2 { font-size: 16pt; color: #0b3d91; border-bottom: 2px solid #0b3d91; padding-bottom: 4px; margin: 0 0 12px; }
+  h3 { font-size: 12.5pt; color: #13447e; margin: 18px 0 6px; }
+  h4 { font-size: 11pt; margin: 12px 0 4px; }
+  p { margin: 5px 0 8px; }
+  section { page-break-before: always; }
+  .cover { height: 250mm; display: flex; flex-direction: column; justify-content: center; }
+  .cover .sub { font-size: 14pt; color: #52606d; margin-bottom: 30px; }
+  .cover .meta { font-size: 10pt; color: #52606d; margin-top: 40px; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 12px; font-size: 9.5pt; page-break-inside: auto; }
+  tr { page-break-inside: avoid; }
+  th { background: #0b3d91; color: #fff; text-align: left; padding: 5px 7px; }
+  td { border: 1px solid #cbd2d9; padding: 4px 7px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f5f7fa; }
+  code { font-family: Menlo, Consolas, monospace; font-size: 9pt; background: #eef2f7; padding: 1px 4px; border-radius: 3px; }
+  pre { font-family: Menlo, Consolas, monospace; font-size: 8.6pt; background: #1f2933; color: #e4e7eb; padding: 9px 11px; border-radius: 5px; white-space: pre-wrap; page-break-inside: avoid; margin: 6px 0 10px; }
+  pre .c { color: #9fb3c8; }
+  .note, .warn, .tip { border-left: 4px solid; padding: 7px 10px; margin: 8px 0 12px; border-radius: 3px; page-break-inside: avoid; }
+  .note { border-color: #2680c2; background: #e6f1fb; }
+  .warn { border-color: #d9822b; background: #fdf1e6; }
+  .tip  { border-color: #27ab83; background: #e3f9f1; }
+  .toc li { margin: 3px 0; }
+  .tag { display: inline-block; font-size: 8pt; font-weight: 600; padding: 1px 6px; border-radius: 9px; color: #fff; }
+  .never { background: #cf1124; } .perapi { background: #27ab83; } .rare { background: #d9822b; } .auto { background: #616e7c; }
+  /* Flow diagrams */
+  .flow { display: flex; flex-direction: column; align-items: center; margin: 10px 0 14px; page-break-inside: avoid; }
+  .flow .box { border: 2px solid #0b3d91; border-radius: 6px; background: #f0f4fb; padding: 6px 12px; width: 82%; text-align: center; font-size: 9.5pt; }
+  .flow .box b { color: #0b3d91; }
+  .flow .box.start { background: #0b3d91; color: #fff; } .flow .box.start b { color: #fff; }
+  .flow .box.end { background: #27ab83; border-color: #27ab83; color: #fff; } .flow .box.end b { color: #fff; }
+  .flow .box.decision { border-color: #d9822b; background: #fdf1e6; border-style: dashed; }
+  .flow .arrow { font-size: 14pt; line-height: 1; color: #0b3d91; margin: 1px 0; }
+  .row { display: flex; gap: 8px; width: 82%; }
+  .row .box { width: auto; flex: 1; }
+  .steps { counter-reset: s; list-style: none; padding-left: 0; }
+  .steps > li { counter-increment: s; position: relative; padding-left: 34px; margin: 0 0 10px; page-break-inside: avoid; }
+  .steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; background: #0b3d91; color: #fff; text-align: center; font-weight: 700; line-height: 24px; font-size: 10pt; }
+  .check li { list-style: none; margin-left: -18px; } .check li::before { content: "☐  "; color: #0b3d91; }
+  .two { display: flex; gap: 14px; } .two > div { flex: 1; }
+  h3, h4 { break-after: avoid; page-break-after: avoid; }
+  .keep { break-inside: avoid; page-break-inside: avoid; }
+  .small { font-size: 9pt; color: #52606d; }
+  section.compact table { font-size: 9pt; margin-bottom: 8px; } section.compact td { padding: 2px 6px; } section.compact h3 { margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<!-- ============================== COVER ============================== -->
+<div class="cover">
+  <h1>API Automation Framework</h1>
+  <div class="sub">Beginner's guide: how it works, how to run it, and how to add or update anything.</div>
+  <div class="two">
+    <div>
+      <p><b>Who this is for:</b> anyone who has never seen this framework and needs to run it, read results,
+      add a new API, or change an existing one.</p>
+      <p><b>What you need to know:</b> basic terminal commands and a little Python. Everything else is explained here.</p>
+    </div>
+    <div>
+      <p><b>Tech stack:</b> Python 3.11+, pytest, requests, pydantic v2, jsonschema, pytest-html, pytest-xdist, responses, python-dotenv, PyYAML</p>
+      <p><b>APIs covered:</b> <code>orders</code> (Tesla order JSON) and <code>users</code> (jsonplaceholder demo)</p>
+    </div>
+  </div>
+  <div class="meta">Project folder: <code>PythonProject4/</code> · Companion docs: <code>README.md</code>, <code>docs/test_cases.md</code></div>
+</div>
+
+<!-- ============================== TOC ============================== -->
+<section>
+<h2>Contents</h2>
+<ol class="toc">
+  <li>What this framework does (in 1 minute)</li>
+  <li>Key terms</li>
+  <li>How a test run works, end to end</li>
+  <li>File map: every file and whether you should edit it</li>
+  <li>One-time setup</li>
+  <li>Running tests and reading results</li>
+  <li>Workflow A: add a new API with the scaffold script (recommended)</li>
+  <li>Workflow B: add a new API manually</li>
+  <li>Workflow C: everyday updates (10 recipes)</li>
+  <li>"Where do I make this change?" decision table</li>
+  <li>Rules: do's and don'ts</li>
+  <li>Troubleshooting</li>
+  <li>CI (GitHub Actions)</li>
+  <li>Current status and known API findings</li>
+  <li>Quick reference card</li>
+</ol>
+</section>
+
+<!-- ============================== 1 ============================== -->
+<section>
+<h2>1. What this framework does (in 1 minute)</h2>
+<p>This project is an <b>automated tester for web APIs</b>. It calls real APIs over HTTP, checks every part of the response,
+and produces a pass/fail report (<code>reports/report.html</code>).</p>
+
+<table>
+<tr><th>It checks…</th><th>Example</th></tr>
+<tr><td><b>Smoke</b>: is the API alive?</td><td>Status 200, body not empty, correct content type</td></tr>
+<tr><td><b>Contract</b>: is the shape right?</td><td>Matches the JSON schema and data model; no missing or extra fields; correct types</td></tr>
+<tr><td><b>Functional</b>: are the values valid?</td><td>Order ID format, valid email, year in range, prices positive</td></tr>
+<tr><td><b>Data integrity</b>: do values agree with each other?</td><td>Total ≥ sum of option prices; option names unique</td></tr>
+<tr><td><b>Negative</b>: does it handle bad input?</td><td>Unknown URL → 404; POST rejected; broken JSON detected; missing fields detected</td></tr>
+<tr><td><b>Non-functional (perf)</b></td><td>Response time under limit; payload size sane; same answer every time</td></tr>
+</table>
+
+<h3>The big idea: built to grow</h3>
+<p>New APIs are added by <b>adding new files</b>, not by changing the framework. One command,
+<code>scripts/new_api.py</code>, generates everything a new API needs. The new API also gets six generic checks for free.</p>
+
+<div class="note"><b>Pattern used: Service Object Model.</b> This is the API version of the "Page Object Model" from UI testing.
+Each API gets a <i>service class</i> (for example <code>OrderService</code>) with business-named methods (<code>get_order()</code>).
+Tests talk only to services, never to raw URLs.</div>
+</section>
+
+<!-- ============================== 2 ============================== -->
+<section>
+<h2>2. Key terms</h2>
+<table>
+<tr><th style="width:22%">Term</th><th>Meaning in this project</th></tr>
+<tr><td><b>API / endpoint</b></td><td>An API is a web service; an endpoint is one URL plus method on it, e.g. <code>GET /users/1</code>.</td></tr>
+<tr><td><b>Registry</b></td><td><code>config/api_registry.yaml</code>: the master list of all APIs and their endpoints. If it's in the registry, it gets tested.</td></tr>
+<tr><td><b>Service</b></td><td>A Python class (in <code>services/</code>) that knows how to call one API. It returns responses and never checks them.</td></tr>
+<tr><td><b>ApiResponse</b></td><td>The wrapper every service returns: <code>status_code</code>, <code>headers</code>, <code>json()</code>, <code>model</code>, <code>elapsed_ms</code>, <code>size_bytes</code>.</td></tr>
+<tr><td><b>Model (pydantic)</b></td><td>A Python class describing the response structure with strict types (in <code>models/</code>). Parsing fails if the data doesn't fit.</td></tr>
+<tr><td><b>JSON Schema</b></td><td>A JSON file (in <code>schemas/</code>) describing the allowed structure and values (types, required fields, patterns, minimums).</td></tr>
+<tr><td><b>Validator</b></td><td>A reusable check function in <code>utils/validators.py</code>, e.g. <code>assert_status</code>, <code>assert_valid_email</code>. Each one prints "expected X, got Y" on failure.</td></tr>
+<tr><td><b>Fixture</b></td><td>A pytest helper that supplies something to tests (e.g. <code>order_service</code>, <code>order_response</code>). Defined in <code>conftest.py</code> files.</td></tr>
+<tr><td><b>Marker</b></td><td>A tag on a test (<code>smoke</code>, <code>negative</code>, <code>orders</code>…) used to select tests: <code>pytest -m orders</code>.</td></tr>
+<tr><td><b>Test data</b></td><td>Expected values and invalid inputs in <code>testdata/&lt;api&gt;/expected_values.json</code>. Tests never hard-code values.</td></tr>
+<tr><td><b>xfail (strict)</b></td><td>"Expected to fail" because of a <i>known API bug</i>. If the bug gets fixed, the test passes unexpectedly (XPASS) and the run <b>fails</b>, reminding you to remove the marker.</td></tr>
+<tr><td><b>Payload mutator</b></td><td><code>utils/payload_mutator.py</code>: breaks a JSON on purpose (remove, null or retype a field) to prove that validation catches it.</td></tr>
+<tr><td><b>Environment (env)</b></td><td><code>dev</code>, <code>qa</code> or <code>prod</code>: each has its own URLs, timeouts and speed limits in <code>config/environments.yaml</code>.</td></tr>
+<tr><td><b>Scaffold</b></td><td>Auto-generating the starter files for a new API with <code>scripts/new_api.py</code>.</td></tr>
+</table>
+</section>
+
+<!-- ============================== 3 ============================== -->
+<section>
+<h2>3. How a test run works, end to end</h2>
+<p>What happens when you type <code>pytest -m orders</code>:</p>
+<div class="flow">
+  <div class="box start"><b>You run</b> <code style="background:transparent;color:#fff">pytest -m orders</code></div><div class="arrow">▼</div>
+  <div class="box"><b>1. pytest starts</b>: reads <code>pytest.ini</code>, loads <code>tests/conftest.py</code>, picks the environment (<code>--env</code> › <code>ENV</code> › <code>.env</code> › <code>qa</code>)</div><div class="arrow">▼</div>
+  <div class="box"><b>2. Config loaded</b>: <code>environments.yaml</code> (base URL, timeout, limits) + <code>api_registry.yaml</code> (endpoints, paths, expected status)</div><div class="arrow">▼</div>
+  <div class="box"><b>3. Tests collected</b>: only tests tagged <code>orders</code>; generic tests are created for each registry endpoint</div><div class="arrow">▼</div>
+  <div class="box"><b>4. Test asks a service</b>: <code>OrderService.get_order()</code></div><div class="arrow">▼</div>
+  <div class="box"><b>5. Service builds the URL</b> from the registry and adds auth → <b>ApiClient</b> sends the HTTP request (with retries, timeout, logging)</div><div class="arrow">▼</div>
+  <div class="box"><b>6. Response wrapped</b> in <code>ApiResponse</code>: status, headers, JSON, model, time</div><div class="arrow">▼</div>
+  <div class="box"><b>7. Test checks it</b> using <code>utils/validators.py</code> + schema + model + test data</div><div class="arrow">▼</div>
+  <div class="box end"><b>8. Results</b>: terminal summary + <code style="background:transparent;color:#fff">reports/report.html</code> + <code style="background:transparent;color:#fff">logs/api_*.log</code></div>
+</div>
+
+<h3>Who is allowed to talk to whom</h3>
+<pre>tests/  ──calls──►  services/  ──inherits──►  core/base_service  ──uses──►  core/api_client  ──HTTP──► API
+  │                    │
+  └─asserts with──► utils/validators     services return ApiResponse; they NEVER assert
+  └─reads────────► testdata/              tests NEVER call api_client or contain URLs</pre>
+</section>
+
+<!-- ============================== 4 ============================== -->
+<section>
+<h2>4. File map: every file and whether you should edit it</h2>
+<p><span class="tag never">NEVER</span> framework code: don't edit it to add an API.
+<span class="tag perapi">PER API</span> you create or edit these for your API.
+<span class="tag rare">RARELY</span> shared settings.
+<span class="tag auto">AUTO</span> generated at run time.</p>
+
+<h3>Configuration</h3>
+<table>
+<tr><th style="width:34%">File</th><th>Purpose</th><th style="width:13%">Edit?</th></tr>
+<tr><td><code>config/api_registry.yaml</code></td><td>List of every API and endpoint (method, path, schema, expected status, auth, known issues)</td><td><span class="tag perapi">PER API</span></td></tr>
+<tr><td><code>config/environments.yaml</code></td><td>Per-env timeouts, retries, perf limits; base URL per API per env</td><td><span class="tag perapi">PER API</span></td></tr>
+<tr><td><code>config/settings.py</code></td><td>Loads the active env into typed settings</td><td><span class="tag never">NEVER</span></td></tr>
+<tr><td><code>.env</code> / <code>.env.example</code></td><td>Local settings: <code>ENV</code>, <code>LOG_LEVEL</code>, URL overrides, secrets (.env is not committed)</td><td><span class="tag rare">RARELY</span></td></tr>
+<tr><td><code>pytest.ini</code></td><td>pytest options, layer markers, HTML report</td><td><span class="tag rare">RARELY</span></td></tr>
+<tr><td><code>requirements.txt</code></td><td>Pinned Python packages</td><td><span class="tag rare">RARELY</span></td></tr>
+</table>
+
+<h3>Framework core and shared utilities</h3>
+<table>
+<tr><th style="width:34%">File</th><th>Purpose</th><th style="width:13%">Edit?</th></tr>
+<tr><td><code>core/api_client.py</code></td><td>Sends HTTP requests: one session, retries, timeout, logging (secrets masked)</td><td><span class="tag never">NEVER</span></td></tr>
+<tr><td><code>core/api_response.py</code></td><td>Response wrapper (status, headers, JSON, model, time, size)</td><td><span class="tag never">NEVER</span></td></tr>
+<tr><td><code>core/base_service.py</code></td><td>Base class for services; builds URLs from the registry; <code>call()</code></td><td><span class="tag never">NEVER</span></td></tr>
+<tr><td><code>core/auth.py</code></td><td>Auth types: none, bearer, api_key, basic</td><td><span class="tag never">NEVER</span></td></tr>
+<tr><td><code>core/registry.py</code></td><td>Reads and validates the registry</td><td><span class="tag never">NEVER</span></td></tr>
+<tr><td><code>core/base_model.py</code></td><td><code>StrictModel</code>: base for all models (strict types, no extra fields)</td><td><span class="tag never">NEVER</span></td></tr>
+<tr><td><code>utils/validators.py</code></td><td>All reusable assertions</td><td><span class="tag rare">ADD ONLY</span>*</td></tr>
+<tr><td><code>utils/payload_mutator.py</code></td><td>Remove / null / retype / add fields for negative tests</td><td><span class="tag never">NEVER</span></td></tr>
+<tr><td><code>utils/testdata.py</code>, <code>utils/logger.py</code></td><td>Load test data; logging to <code>logs/</code></td><td><span class="tag never">NEVER</span></td></tr>
+<tr><td><code>tests/conftest.py</code></td><td>Global fixtures: settings, api_client, service_factory, <code>--env</code></td><td><span class="tag never">NEVER</span></td></tr>
+<tr><td><code>tests/common/test_registry_contract.py</code></td><td>6 generic checks auto-run on every registry endpoint</td><td><span class="tag never">NEVER</span></td></tr>
+</table>
+<p class="small">* You may <b>add</b> a new generic validator when two or more APIs need the same check (Recipe C10). Never put API-specific code there.</p>
+
+<h3>Per-API files (example: orders; users has the same layout)</h3>
+<table>
+<tr><th style="width:42%">File</th><th>Purpose</th><th style="width:13%">Edit?</th></tr>
+<tr><td><code>services/orders/order_service.py</code></td><td><code>OrderService</code>: <code>get_order()</code>, <code>send_order_request()</code>, <code>order_url()</code></td><td><span class="tag perapi">PER API</span></td></tr>
+<tr><td><code>models/orders/order.py</code></td><td>Pydantic models: <code>OrderEnvelope</code>, <code>Order</code>, <code>Customer</code>, <code>Vehicle</code>…</td><td><span class="tag perapi">PER API</span></td></tr>
+<tr><td><code>schemas/orders/order_schema.json</code></td><td>JSON Schema 2020-12 with <code>additionalProperties: false</code></td><td><span class="tag perapi">PER API</span></td></tr>
+<tr><td><code>testdata/orders/expected_values.json</code></td><td>Expected/golden values, allowed lists, invalid inputs</td><td><span class="tag perapi">PER API</span></td></tr>
+<tr><td><code>tests/orders/conftest.py</code></td><td>Fixtures: <code>order_service</code>, <code>order_response</code>, <code>order</code>, <code>order_payload</code>, <code>order_schema</code>, <code>expected</code></td><td><span class="tag perapi">PER API</span></td></tr>
+<tr><td><code>tests/orders/test_functional.py</code></td><td>Smoke + field rules (ORD-001..003, 009..018)</td><td><span class="tag perapi">PER API</span></td></tr>
+<tr><td><code>tests/orders/test_data_integrity.py</code></td><td>Contract + cross-field checks (ORD-004..008, 019..025)</td><td><span class="tag perapi">PER API</span></td></tr>
+<tr><td><code>tests/orders/test_negative.py</code></td><td>404, wrong methods, malformed JSON, mutated payloads (ORD-026..034)</td><td><span class="tag perapi">PER API</span></td></tr>
+<tr><td><code>tests/orders/test_non_functional.py</code></td><td>Response time, size, repeated calls, headers (ORD-035..039)</td><td><span class="tag perapi">PER API</span></td></tr>
+</table>
+
+<h3>Tools, docs, CI and generated output</h3>
+<table>
+<tr><th style="width:42%">File</th><th>Purpose</th><th style="width:13%">Edit?</th></tr>
+<tr><td><code>scripts/new_api.py</code></td><td>Scaffold generator for new APIs</td><td><span class="tag never">NEVER</span></td></tr>
+<tr><td><code>docs/test_cases.md</code></td><td>Table of all test cases (REG, ORD, USR…)</td><td><span class="tag perapi">PER API</span></td></tr>
+<tr><td><code>README.md</code>, <code>docs/guide/</code></td><td>Documentation (this guide's source is <code>docs/guide/framework_guide.html</code>)</td><td><span class="tag rare">RARELY</span></td></tr>
+<tr><td><code>.github/workflows/api-tests.yml</code></td><td>CI pipeline</td><td><span class="tag rare">RARELY</span></td></tr>
+<tr><td><code>reports/report.html</code>, <code>logs/</code>, <code>.venv/</code></td><td>HTML report, request logs, virtual environment</td><td><span class="tag auto">AUTO</span></td></tr>
+</table>
+</section>
+
+<!-- ============================== 5 ============================== -->
+<section>
+<h2>5. One-time setup</h2>
+<ol class="steps">
+  <li><b>Go to the project folder.</b> All commands are run from here.
+<pre>cd /path/to/PythonProject4</pre></li>
+  <li><b>Create a virtual environment.</b> This gives the project a private Python in <code>.venv/</code>, so its packages never clash with other projects. Delete the folder to reset.
+<pre>python3 -m venv .venv</pre></li>
+  <li><b>Activate it.</b> After this, <code>python</code>, <code>pip</code> and <code>pytest</code> use the project's copies. Your prompt shows <code>(.venv)</code>.
+  <b>Repeat this in every new terminal.</b>
+<pre>source .venv/bin/activate          <span class="c"># Windows: .venv\Scripts\activate</span></pre></li>
+  <li><b>Install the packages.</b> The exact pinned versions from <code>requirements.txt</code>.
+<pre>pip install -r requirements.txt</pre></li>
+  <li><b>(Optional) Create your local settings file.</b>
+<pre>cp .env.example .env               <span class="c"># then edit ENV=qa, LOG_LEVEL=INFO, secrets…</span></pre></li>
+  <li><b>Check that it works.</b>
+<pre>pytest -m smoke                    <span class="c"># should end with: passed, xfailed (no failed)</span></pre></li>
+</ol>
+<div class="tip"><b>PyCharm users:</b> Settings → Project → Python Interpreter → choose <code>.venv/bin/python</code>.
+Then right-click the <code>tests</code> folder or any test file → <i>Run 'pytest in …'</i>. PyCharm activates the venv for you.</div>
+
+<table>
+<tr><th>When</th><th>What to do</th></tr>
+<tr><td>Once per machine</td><td>Steps 1, 2, 4 (and 5)</td></tr>
+<tr><td>Every new terminal</td><td><code>cd</code> into the project + <code>source .venv/bin/activate</code></td></tr>
+<tr><td><code>requirements.txt</code> changed</td><td><code>pip install -r requirements.txt</code> again</td></tr>
+</table>
+</section>
+
+<!-- ============================== 6 ============================== -->
+<section class="compact">
+<h2>6. Running tests and reading results</h2>
+<h3>Commands</h3>
+<table>
+<tr><th style="width:40%">Goal</th><th>Command</th></tr>
+<tr><td>Everything, in parallel</td><td><code>pytest -n auto -v</code></td></tr>
+<tr><td>One API</td><td><code>pytest -m orders</code> · <code>pytest -m users</code></td></tr>
+<tr><td>One layer</td><td><code>pytest -m smoke</code> · <code>contract</code> · <code>functional</code> · <code>integrity</code> · <code>negative</code> · <code>perf</code></td></tr>
+<tr><td>API + layer</td><td><code>pytest -m "orders and negative"</code></td></tr>
+<tr><td>Exclude something</td><td><code>pytest -m "not perf"</code></td></tr>
+<tr><td>Only the generic registry checks</td><td><code>pytest -m registry</code></td></tr>
+<tr><td>One file / one test</td><td><code>pytest tests/orders/test_functional.py</code><br><code>pytest tests/orders/test_functional.py::test_order_id_format</code></td></tr>
+<tr><td>Tests whose name contains a word</td><td><code>pytest -k email</code></td></tr>
+<tr><td>Different environment</td><td><code>pytest --env prod</code> or <code>ENV=dev pytest</code></td></tr>
+<tr><td>Point an API at another server</td><td><code>ORDERS_BASE_URL=https://staging.example.com pytest -m orders</code></td></tr>
+<tr><td>See request and response bodies in the logs</td><td><code>LOG_LEVEL=DEBUG pytest -m orders</code></td></tr>
+<tr><td>List tests without running them</td><td><code>pytest --collect-only -q</code></td></tr>
+<tr><td>Open the report (macOS)</td><td><code>open reports/report.html</code></td></tr>
+</table>
+
+<h3>Reading the result</h3>
+<table>
+<tr><th style="width:16%">Symbol</th><th style="width:16%">Word</th><th>Meaning / what to do</th></tr>
+<tr><td><code>.</code></td><td>passed</td><td>All good.</td></tr>
+<tr><td><code>F</code></td><td>failed</td><td>A check failed. Read the message: it always says <i>expected X, got Y</i>. Decide whether it's a framework bug (fix it) or an API bug (see Recipe C8).</td></tr>
+<tr><td><code>E</code></td><td>error</td><td>Something broke <i>before</i> the check (fixture, network, config). See section 12.</td></tr>
+<tr><td><code>x</code></td><td>xfailed</td><td>A known API bug is still present. Expected; not a problem.</td></tr>
+<tr><td><code>X</code> / XPASS(strict)</td><td>failed</td><td>A known bug was <b>fixed</b>. Remove the xfail marker (Recipe C9).</td></tr>
+<tr><td><code>s</code></td><td>skipped</td><td>Test intentionally not run.</td></tr>
+</table>
+
+<h3>Example output</h3>
+<pre>tests/orders/test_functional.py .x............                       [ 43%]
+...
+XFAIL tests/orders/test_functional.py::test_get_order_returns_json_content_type - F-1: served as text/plain...
+================ 140 passed, 10 deselected, 4 xfailed in 1.63s =================</pre>
+<p><b>Where to look next:</b> <code>reports/report.html</code> (every test, with logs for failures) and <code>logs/api_&lt;worker&gt;.log</code> (every request and response).</p>
+</section>
+
+<!-- ============================== 7 ============================== -->
+<section>
+<h2>7. Workflow A: add a new API with the scaffold script (recommended)</h2>
+<p>Example: add <code>https://jsonplaceholder.typicode.com/posts/1</code> as an API called <b>posts</b>.</p>
+
+<div class="flow">
+  <div class="box start"><b>Start:</b> you have a new API URL to test</div><div class="arrow">▼</div>
+  <div class="box"><b>1. Try the URL</b> (browser, curl or Postman): does it return JSON? Does it need auth?</div><div class="arrow">▼</div>
+  <div class="box"><b>2. Run the scaffold</b>: <code>python scripts/new_api.py --name posts …</code></div><div class="arrow">▼</div>
+  <div class="box"><b>3. Run</b> <code>pytest -m posts</code>: about 10 tests should pass (4 starter + 6 generic)</div><div class="arrow">▼</div>
+  <div class="box"><b>4. Review and tighten</b> the generated schema, model and test data</div><div class="arrow">▼</div>
+  <div class="box"><b>5. Design test cases</b> → add rows to <code>docs/test_cases.md</code></div><div class="arrow">▼</div>
+  <div class="box"><b>6. Write real tests</b>: functional, integrity, negative, non-functional</div><div class="arrow">▼</div>
+  <div class="box decision"><b>7. Run everything</b>: <code>pytest -n auto</code>. Any failures? Fix the framework/test, or record an API finding as xfail</div><div class="arrow">▼</div>
+  <div class="box end"><b>8. Commit</b> and open a pull request; CI runs everything</div>
+</div>
+
+<h3>Step 2 in detail: the command</h3>
+<pre>python scripts/new_api.py --name posts --method GET \
+    --base-url https://jsonplaceholder.typicode.com --path /posts/1</pre>
+<table>
+<tr><th style="width:24%">Option</th><th>Meaning</th></tr>
+<tr><td><code>--name</code> (required)</td><td>Your internal name for the API. Lowercase, letters/digits/<code>_</code>, unique. Becomes folder names, the marker (<code>pytest -m posts</code>), and in singular form the class/method names (<code>PostService</code>, <code>get_post()</code>). Prefer the plural.</td></tr>
+<tr><td><code>--base-url</code> (required)</td><td>Server address without the path.</td></tr>
+<tr><td><code>--path</code> (required)</td><td>The endpoint path to call.</td></tr>
+<tr><td><code>--method</code></td><td>HTTP method (default <code>GET</code>).</td></tr>
+<tr><td><code>--endpoint-name</code></td><td>Business name of the endpoint (default <code>get_&lt;singular&gt;</code>).</td></tr>
+<tr><td><code>--prefix</code></td><td>Test ID prefix (default derived from the name: posts → PST).</td></tr>
+<tr><td><code>--auth</code></td><td><code>none</code> | <code>bearer</code> | <code>api_key</code> | <code>basic</code> (then fill in the env-var names in the registry; see Recipe C7).</td></tr>
+<tr><td><code>--expected-status</code></td><td>Default 200.</td></tr>
+<tr><td><code>--force</code></td><td>Overwrite previously generated files.</td></tr>
+</table>
+
+<h3>What gets generated</h3>
+<table>
+<tr><th style="width:44%">File</th><th>Content</th></tr>
+<tr><td><code>services/posts/post_service.py</code></td><td><code>PostService</code> with <code>get_post()</code></td></tr>
+<tr><td><code>models/posts/post.py</code></td><td><code>class Post(StrictModel): userId: int; id: int; title: str; body: str</code></td></tr>
+<tr><td><code>schemas/posts/post_schema.json</code></td><td>Schema inferred from the live response (all fields required, no extra fields)</td></tr>
+<tr><td><code>testdata/posts/expected_values.json</code></td><td>Stub: path and top-level keys</td></tr>
+<tr><td><code>tests/posts/conftest.py</code></td><td>Fixtures <code>posts_service</code>, <code>posts_response</code>, <code>posts_schema</code>, <code>posts_expected</code></td></tr>
+<tr><td><code>tests/posts/test_posts_starter.py</code></td><td>PST-001 status · PST-002 model · PST-003 schema · PST-004 exact keys</td></tr>
+<tr><td><i>appended</i> <code>config/api_registry.yaml</code></td><td>The registry entry (this alone enables the 6 generic checks)</td></tr>
+<tr><td><i>appended</i> <code>config/environments.yaml</code></td><td>Base URL for dev, qa and prod</td></tr>
+<tr><td><i>appended</i> <code>docs/test_cases.md</code></td><td>PST-001..004 rows</td></tr>
+</table>
+<div class="note">Nothing in <code>core/</code>, <code>utils/</code>, <code>tests/common/</code> or <code>pytest.ini</code> changes. The <code>posts</code> marker is registered automatically from the registry.</div>
+
+<h3>Step 4 in detail: review and tighten</h3>
+<p>The scaffold only knows <i>one sample</i>, so it guesses. Fix what it can't know:</p>
+<ul>
+  <li><b>Optional fields:</b> if a field can be missing, remove it from <code>"required"</code> in the schema and make it <code>field: str | None = None</code> in the model.</li>
+  <li><b>Nullable fields:</b> schema <code>"type": ["string", "null"]</code>; model <code>str | None</code>.</li>
+  <li><b>Value rules in the schema:</b> <code>"minimum": 1</code>, <code>"minLength": 1</code>, <code>"pattern": "^…$"</code>, <code>"format": "email"</code>, <code>"enum": [...]</code>, <code>"minItems": 1</code>.</li>
+  <li><b>Path parameters:</b> to call <code>/posts/2</code>, <code>/posts/3</code>…, change the registry path to <code>/posts/{post_id}</code> and add <code>path_params: {post_id: 1}</code>. Then <code>posts_service.get_post(post_id=2)</code> works.</li>
+  <li><b>Test data:</b> move expected values into <code>testdata/posts/expected_values.json</code>.</li>
+</ul>
+
+<h3>Step 6 in detail: a typical first functional test</h3>
+<pre><span class="c"># tests/posts/test_functional.py</span>
+import pytest
+from utils import validators as v
+
+pytestmark = [pytest.mark.posts]
+
+@pytest.mark.functional
+def test_post_title_is_non_empty(posts_response):
+    """PST-005: post title is a non-blank string."""
+    v.assert_non_empty_str(posts_response.model.title, "title")
+
+@pytest.mark.negative
+def test_unknown_post_returns_404(posts_service):
+    """PST-006: unknown post id returns 404."""     <span class="c"># needs path /posts/{post_id} (step 4)</span>
+    v.assert_status(posts_service.get_post(post_id=999999), 404)</pre>
+
+<h3>Checklist</h3>
+<ul class="check">
+  <li>Scaffold ran without errors</li>
+  <li><code>pytest -m &lt;name&gt;</code> passes</li>
+  <li>Schema and model reviewed (optional/nullable fields, value rules)</li>
+  <li>Expected values in <code>testdata/</code>, not in tests</li>
+  <li>Every test has a docstring starting with its ID, plus layer and API markers</li>
+  <li><code>docs/test_cases.md</code> updated</li>
+  <li><code>pytest -n auto</code> fully green, or failures explained as xfail with a finding ID</li>
+</ul>
+</section>
+
+<!-- ============================== 8 ============================== -->
+<section>
+<h2>8. Workflow B: add a new API manually</h2>
+<p>Use this when the scaffold can't reach the API (e.g. VPN, auth not yet set up) or you want full control. Example: <b>users</b>, <code>GET /users/{user_id}</code>.</p>
+<ol class="steps">
+  <li><b>Base URL</b>: append to the <b>end</b> of <code>config/environments.yaml</code> (under <code>base_urls:</code>):
+<pre>  users:
+    dev: https://jsonplaceholder.typicode.com
+    qa: https://jsonplaceholder.typicode.com
+    prod: https://jsonplaceholder.typicode.com</pre></li>
+  <li><b>Registry entry</b>: append to the <b>end</b> of <code>config/api_registry.yaml</code> (under <code>apis:</code>). From now on the 6 generic checks run for it.
+<pre>  - name: users
+    base_url_key: users
+    auth: {type: none}
+    endpoints:
+      - name: get_user
+        method: GET
+        path: /users/{user_id}
+        path_params: {user_id: 1}
+        schema: users/user_schema.json
+        expected_status: 200
+        expected_content_type: application/json</pre></li>
+  <li><b>Schema</b>: <code>schemas/users/user_schema.json</code> (Draft 2020-12, <code>additionalProperties: false</code>, <code>required</code> lists). Copy <code>schemas/orders/order_schema.json</code> as a template.</li>
+  <li><b>Model</b>: <code>models/users/__init__.py</code> (empty) + <code>models/users/user.py</code>:
+<pre>from core.base_model import StrictModel
+
+class User(StrictModel):
+    id: int
+    name: str
+    email: str
+    ...</pre></li>
+  <li><b>Service</b>: <code>services/users/__init__.py</code> (empty) + <code>services/users/user_service.py</code>:
+<pre>from core.base_service import BaseService
+from models.users.user import User
+
+class UserService(BaseService):
+    api_name = "users"                    <span class="c"># must equal the registry name</span>
+    models = {"get_user": User}           <span class="c"># endpoint name -> model</span>
+
+    def get_user(self, user_id=None):
+        return self.call("get_user", path_params={"user_id": user_id} if user_id else None)</pre></li>
+  <li><b>Test data</b>: <code>testdata/users/expected_values.json</code>.</li>
+  <li><b>Tests</b>: <code>tests/users/__init__.py</code> (empty, <b>required</b>), <code>tests/users/conftest.py</code>:
+<pre>import pytest
+from services.users.user_service import UserService
+
+@pytest.fixture(scope="session")
+def user_service(service_factory):
+    return service_factory(UserService)</pre>
+  then test modules with <code>pytestmark = [pytest.mark.users]</code>, layer markers and ID docstrings.</li>
+  <li><b>Docs</b>: add USR rows to <code>docs/test_cases.md</code>. Then run <code>pytest -m users</code>.</li>
+</ol>
+</section>
+
+<!-- ============================== 9 ============================== -->
+<section>
+<h2>9. Workflow C: everyday updates (recipes)</h2>
+
+<h3>C1. Add a new test to an existing API</h3>
+<ol>
+  <li>Give it the next free ID (e.g. <code>ORD-040</code>) and add a row to <code>docs/test_cases.md</code>.</li>
+  <li>Put any expected value in <code>testdata/orders/expected_values.json</code>, e.g. <code>"max_total": 250000</code>.</li>
+  <li>Add the test to the matching file (functional / data_integrity / negative / non_functional):</li>
+</ol>
+<pre>@pytest.mark.functional
+def test_total_below_maximum(order, expected):
+    """ORD-040: order total does not exceed the configured maximum."""
+    v.assert_in_range(order.total, 1, expected["max_total"], "order.total")</pre>
+<p>4. Run it: <code>pytest -k test_total_below_maximum</code>. <b>Tip:</b> if cases differ only by data, use <code>@pytest.mark.parametrize</code>.</p>
+
+<h3>C2. Add a new endpoint to an existing API</h3>
+<ol>
+  <li>Registry: add an item under that API's <code>endpoints:</code> (name, method, path, schema, expected status).</li>
+  <li>Add the schema file and the model class.</li>
+  <li>Service: map the model in <code>models = {...}</code> and add a business method:
+<pre>def list_orders(self) -> ApiResponse[OrderList]:
+    return self.call("list_orders")</pre></li>
+  <li>The generic checks pick it up automatically; add specific tests as in C1.</li>
+</ol>
+
+<h3>C3. The API added, renamed or removed a field</h3>
+<p><b>Symptoms:</b> the schema test says <i>"Additional properties are not allowed ('color' was unexpected)"</i> or <i>"'x' is a required property"</i>;
+the model test says <i>"Extra inputs are not permitted"</i> or <i>"Field required"</i>; ORD-006/007 key tests fail.</p>
+<div class="flow">
+  <div class="box decision"><b>Was this change intended?</b> Check with the API team or the changelog</div><div class="arrow">▼</div>
+  <div class="row"><div class="box"><b>Yes, intended:</b> update the schema, the model, and testdata (<code>object_keys</code>, <code>field_types</code>, <code>golden_values</code>). Add tests for the new field.</div>
+  <div class="box"><b>No, a bug:</b> keep the test unchanged, mark it xfail with a finding ID (Recipe C8), and report it.</div></div>
+</div>
+<div class="warn">Never delete or loosen a check just to make the run green (e.g. setting <code>additionalProperties: true</code>). That hides real bugs.</div>
+
+<h3>C4. An expected value changed (e.g. new price, new allowed model)</h3>
+<p>Edit only <code>testdata/&lt;api&gt;/expected_values.json</code>, e.g. add <code>"Model Q"</code> to <code>allowed_models</code>. No test code changes.</p>
+
+<h3>C5. Change a server URL, or add an environment</h3>
+<ul>
+  <li><b>Change a URL:</b> edit <code>base_urls.&lt;api&gt;.&lt;env&gt;</code> in <code>config/environments.yaml</code>. For a one-off run use <code>ORDERS_BASE_URL=https://… pytest</code>.</li>
+  <li><b>New environment (e.g. <code>staging</code>):</b> copy a block under <code>environments:</code>, rename it <code>staging</code>, and add a <code>staging:</code> URL under <b>every</b> API in <code>base_urls</code>. Run with <code>pytest --env staging</code>.</li>
+</ul>
+
+<h3>C6. Change a speed / size / timeout limit</h3>
+<p><code>config/environments.yaml</code> → <code>perf.max_response_time_ms</code>, <code>perf.max_payload_bytes</code>, <code>perf.idempotency_calls</code>, <code>timeout_seconds</code>, <code>retries</code>.
+For one slow endpoint only, add <code>max_response_time_ms: 8000</code> to that endpoint in the registry.</p>
+</section>
+
+<section>
+<h3>C7. The API needs authentication</h3>
+<ol>
+  <li>Registry: put <b>names of environment variables</b> (never the secret itself) in the API's <code>auth</code>:
+<pre>auth: {type: bearer, token_env: PAYMENTS_TOKEN}
+auth: {type: api_key, key_env: MAPS_KEY, header: X-API-Key}
+<span class="c"># api key as query param instead of header:  in: query, param: key</span>
+auth: {type: basic, username_env: SVC_USER, password_env: SVC_PASS}</pre></li>
+  <li>Locally: put the values in <code>.env</code> (not committed): <code>PAYMENTS_TOKEN=abc123</code>.</li>
+  <li>CI: add a GitHub secret with the same name and expose it in the workflow's <code>env:</code> section.</li>
+  <li>New auth kind (e.g. OAuth)? Write a class and register it with <code>@register_auth("oauth")</code> in a new module. Existing code doesn't change.</li>
+</ol>
+
+<h3>C8. A test failed because the API is wrong (an "API finding")</h3>
+<ol>
+  <li>Confirm it's the API, not the test: check the request/response in <code>logs/</code> and the report.</li>
+  <li>Give it a finding ID (F-4, F-5…) and record it in <code>docs/test_cases.md</code> and the README.</li>
+  <li><b>API-specific test:</b> add a marker. Keep the assertion exactly as it is:
+<pre>@pytest.mark.xfail(strict=True, raises=AssertionError, reason="F-4: discount returned as string")</pre></li>
+  <li><b>Generic registry check</b> (status, content_type, non_empty_body, schema, response_time): add it to the endpoint in the registry instead:
+<pre>known_issues:
+  content_type: "F-1: served as text/plain instead of application/json"</pre></li>
+</ol>
+
+<h3>C9. A known bug got fixed (XPASS(strict) failure)</h3>
+<p>The run fails with <i>"[XPASS(strict)] F-n: …"</i>. That's good news: remove the <code>xfail</code> marker (or the <code>known_issues</code> line), mark the finding as fixed in the docs, and re-run.</p>
+
+<h3>C10. Add a new reusable validator</h3>
+<p>Only when the check is <b>generic</b> (could apply to any API). Add a function to <code>utils/validators.py</code> following the existing style:</p>
+<pre>def assert_iso_date(value, field):
+    try:
+        date.fromisoformat(value)
+    except (TypeError, ValueError):
+        raise AssertionError(
+            f"{field}: expected an ISO date (YYYY-MM-DD), got {value!r}"
+        ) from None</pre>
+<p>API-specific logic stays in <code>tests/&lt;api&gt;/</code>.</p>
+
+<div class="keep">
+<h3>C11. Add a negative test with a broken payload</h3>
+<pre>from utils import payload_mutator as pm
+
+@pytest.mark.negative
+def test_missing_email_rejected(order_payload, order_schema):
+    """ORD-041: missing customer email fails schema validation."""
+    <span class="c"># other mutators: nullify, change_type, set_field, add_field</span>
+    broken = pm.remove_field(order_payload, "order.customer.email")
+    v.assert_schema_rejects(broken, order_schema, "missing email")</pre>
+<p class="small">Paths use dots and list indexes: <code>order.vehicle.options[0].price</code>. Mutators always return a copy.</p>
+</div>
+</section>
+
+<!-- ============================== 10 ============================== -->
+<section>
+<h2>10. "Where do I make this change?" decision table</h2>
+<table>
+<tr><th style="width:48%">I want to…</th><th>Change this</th></tr>
+<tr><td>Test a brand-new API</td><td><code>python scripts/new_api.py …</code> (Workflow A)</td></tr>
+<tr><td>Test a new endpoint of an existing API</td><td>registry + schema + model + service method (C2)</td></tr>
+<tr><td>Add a check / test case</td><td><code>tests/&lt;api&gt;/test_*.py</code> + <code>docs/test_cases.md</code> (C1)</td></tr>
+<tr><td>Change an expected value / allowed list</td><td><code>testdata/&lt;api&gt;/expected_values.json</code> (C4)</td></tr>
+<tr><td>Accept a new/changed field</td><td><code>schemas/&lt;api&gt;/</code> + <code>models/&lt;api&gt;/</code> + testdata (C3)</td></tr>
+<tr><td>Change a URL / add an environment</td><td><code>config/environments.yaml</code> (C5)</td></tr>
+<tr><td>Change a time / size limit</td><td><code>config/environments.yaml</code> or registry override (C6)</td></tr>
+<tr><td>Add auth / a secret</td><td>registry <code>auth</code> + <code>.env</code> + CI secret (C7)</td></tr>
+<tr><td>Record an API bug</td><td><code>xfail(strict=True, raises=AssertionError)</code> or registry <code>known_issues</code> (C8)</td></tr>
+<tr><td>Remove a fixed bug's marker</td><td>delete the xfail / known_issues line (C9)</td></tr>
+<tr><td>Add a reusable check</td><td><code>utils/validators.py</code> (C10)</td></tr>
+<tr><td>Change how HTTP, retries or logging work</td><td><code>core/</code>: framework change, needs review; affects all APIs</td></tr>
+<tr><td>Change which Python packages are used</td><td><code>requirements.txt</code> (pinned) + re-install</td></tr>
+<tr><td>Change CI behaviour</td><td><code>.github/workflows/api-tests.yml</code></td></tr>
+</table>
+</section>
+
+<!-- ============================== 11 ============================== -->
+<section>
+<h2>11. Rules: do's and don'ts</h2>
+<div class="two">
+<div>
+<h3 style="color:#27ab83">Do</h3>
+<ul>
+  <li>Call APIs only through service methods.</li>
+  <li>Keep expected values in <code>testdata/</code>.</li>
+  <li>Use <code>utils/validators.py</code> for every assertion.</li>
+  <li>Start every test docstring with its ID (<code>"""ORD-040: …"""</code>).</li>
+  <li>Tag tests with an API marker and a layer marker.</li>
+  <li>Use <code>@pytest.mark.parametrize</code> when cases differ only by data.</li>
+  <li>Keep tests independent; they run in parallel and in any order.</li>
+  <li>Record API bugs as strict xfail with a finding ID and reason.</li>
+  <li>Run <code>pytest -n auto</code> before committing.</li>
+</ul>
+</div>
+<div>
+<h3 style="color:#cf1124">Don't</h3>
+<ul>
+  <li>Put URLs in tests, or call <code>api_client</code> directly.</li>
+  <li>Hard-code expected values in tests.</li>
+  <li>Use <code>time.sleep()</code> in tests.</li>
+  <li>Put assertions in services.</li>
+  <li>Put API-specific code in <code>core/</code>, <code>utils/</code> or <code>tests/common/</code>.</li>
+  <li>Copy-paste assertion logic; add a validator instead.</li>
+  <li>Weaken a check to make the run green.</li>
+  <li>Commit secrets or the <code>.env</code> file.</li>
+  <li>Mutate shared responses; use <code>order_payload</code> or the mutator (both give copies).</li>
+</ul>
+</div>
+</div>
+</section>
+
+<!-- ============================== 12 ============================== -->
+<section>
+<h2>12. Troubleshooting</h2>
+<table>
+<tr><th style="width:42%">Message / symptom</th><th>Cause and fix</th></tr>
+<tr><td><code>command not found: pytest</code> or <code>No module named 'requests'</code></td><td>venv not active → <code>source .venv/bin/activate</code> (or run <code>.venv/bin/pytest</code>). If needed, <code>pip install -r requirements.txt</code>.</td></tr>
+<tr><td><code>'xyz' not found in `markers` configuration option</code></td><td>Typo in a marker, or the API is not in the registry. Layer markers are listed in <code>pytest.ini</code>; API markers come from the registry.</td></tr>
+<tr><td><code>ERROR: Unknown ENV 'staging'</code></td><td>The env isn't defined in <code>environments.yaml</code>. Check the spelling or add it (C5).</td></tr>
+<tr><td><code>No base URL for 'x' in env 'qa'</code></td><td>Add <code>base_urls.x.qa</code> to <code>environments.yaml</code>.</td></tr>
+<tr><td><code>API 'x' is not registered</code></td><td>The service's <code>api_name</code> doesn't match a registry <code>name</code>.</td></tr>
+<tr><td><code>environment variable 'X' (auth.token_env) is not set</code></td><td>Add <code>X=…</code> to <code>.env</code> (or a CI secret).</td></tr>
+<tr><td><code>[XPASS(strict)]</code> failure</td><td>A known bug was fixed. Remove the xfail (C9).</td></tr>
+<tr><td><code>import file mismatch</code></td><td>Missing <code>__init__.py</code> in <code>tests/&lt;api&gt;/</code>; create an empty one.</td></tr>
+<tr><td><code>fixture 'x' not found</code></td><td>The fixture isn't defined in that API's <code>conftest.py</code>, or there's a typo.</td></tr>
+<tr><td><code>ConnectionError</code> / <code>ReadTimeout</code></td><td>Network or VPN issue, or the API is down. Retries already happened (see logs). Check the URL with curl.</td></tr>
+<tr><td>Response time test fails sometimes</td><td>Slow network. Check the logs; raise the limit for that env or endpoint only if it's justified (C6).</td></tr>
+<tr><td>Scaffold: <code>Refusing to overwrite</code></td><td>Files already exist; use <code>--force</code> or remove them.</td></tr>
+<tr><td>Scaffold: <code>already registered</code></td><td>The name is taken; pick another or remove the old entry.</td></tr>
+<tr><td>Scaffold: <code>Sample response is not JSON</code></td><td>Wrong URL/path or auth needed; check with curl, or use Workflow B.</td></tr>
+<tr><td><code>InvalidJsonError</code></td><td>The API returned a non-JSON body (HTML error page, empty…). Look at the first 200 characters in the message.</td></tr>
+</table>
+<div class="tip"><b>Debug tip:</b> <code>LOG_LEVEL=DEBUG pytest tests/orders/test_functional.py::test_order_id_format -v</code>, then open <code>logs/api_main.log</code> to see the exact request and response.</div>
+</section>
+
+<!-- ============================== 13 ============================== -->
+<section>
+<h2>13. CI (GitHub Actions)</h2>
+<p>File: <code>.github/workflows/api-tests.yml</code></p>
+<div class="flow">
+  <div class="box start"><b>Trigger:</b> push to main · pull request · daily 06:00 UTC · manual run</div><div class="arrow">▼</div>
+  <div class="box">Check out the code → set up Python (3.11 and 3.13 in parallel)</div><div class="arrow">▼</div>
+  <div class="box">Create <code>.venv</code> → <code>pip install -r requirements.txt</code></div><div class="arrow">▼</div>
+  <div class="box"><code>pytest -n auto -v</code> (+ optional marker filter) → HTML + JUnit reports</div><div class="arrow">▼</div>
+  <div class="box end">Upload <code style="background:transparent;color:#fff">reports/</code> and <code style="background:transparent;color:#fff">logs/</code> as artifacts (even if tests failed)</div>
+</div>
+<ul>
+  <li><b>Manual run:</b> GitHub → Actions → <i>api-tests</i> → <i>Run workflow</i> → choose env (qa/dev/prod) and an optional marker expression, e.g. <code>orders and smoke</code>.</li>
+  <li><b>See results:</b> open the run → <i>Artifacts</i> → download <code>api-test-report-py3.x</code> → open <code>report.html</code>.</li>
+  <li><b>Secrets:</b> repository Settings → Secrets → Actions; reference them in the workflow's <code>env:</code>.</li>
+</ul>
+</section>
+
+<!-- ============================== 14 ============================== -->
+<section>
+<h2>14. Current status and known API findings</h2>
+<table>
+<tr><th>API</th><th>Tests</th><th>Passed</th><th>Failed</th><th>Xfailed (known bugs)</th></tr>
+<tr><td>orders</td><td>144</td><td>140</td><td>0</td><td>4</td></tr>
+<tr><td>users</td><td>10</td><td>10</td><td>0</td><td>0</td></tr>
+<tr><td><b>Total</b></td><td><b>154</b></td><td><b>150</b></td><td><b>0</b></td><td><b>4</b></td></tr>
+</table>
+
+<h3>Findings (orders API)</h3>
+<table>
+<tr><th style="width:7%">ID</th><th>Finding</th><th style="width:30%">Tests</th></tr>
+<tr><td>F-1</td><td>Response is labelled <code>text/plain; charset=utf-8</code> instead of <code>application/json</code>.</td><td>ORD-002, REG-002[orders]</td></tr>
+<tr><td>F-2</td><td>Unsupported methods (POST/PUT/PATCH/DELETE) return <code>403</code> (HTML page) instead of <code>405 Method Not Allowed</code>.</td><td>ORD-028 (ORD-027 still checks that they're rejected)</td></tr>
+<tr><td>F-3</td><td><code>total</code> 113034 ≠ sum of option prices 16500, and no base price/tax/fee is given, so the total can't be verified.</td><td>ORD-022 (ORD-021 still checks total ≥ options)</td></tr>
+</table>
+<p><b>Soft check:</b> ORD-023 only warns if the year in the order ID differs from the vehicle year, because the ID year could be the order year.</p>
+
+<h3>Test ID ranges</h3>
+<table>
+<tr><th>Prefix</th><th>Scope</th><th>Where</th></tr>
+<tr><td>REG-001..006</td><td>Generic checks for every registered endpoint</td><td><code>tests/common/test_registry_contract.py</code></td></tr>
+<tr><td>ORD-001..039</td><td>Orders API</td><td><code>tests/orders/</code></td></tr>
+<tr><td>USR-001..004</td><td>Users API (scaffolded starter)</td><td><code>tests/users/</code></td></tr>
+</table>
+<p>Full details: <code>docs/test_cases.md</code>.</p>
+</section>
+
+<!-- ============================== 15 ============================== -->
+<section>
+<h2>15. Quick reference card</h2>
+<pre><span class="c"># --- every new terminal ---</span>
+cd /path/to/PythonProject4 &amp;&amp; source .venv/bin/activate
+
+<span class="c"># --- run ---</span>
+pytest -n auto -v                       <span class="c"># everything, parallel</span>
+pytest -m orders                        <span class="c"># one API</span>
+pytest -m smoke                         <span class="c"># one layer</span>
+pytest -m "orders and negative"         <span class="c"># combine</span>
+pytest --env prod                       <span class="c"># other environment</span>
+pytest -k email                         <span class="c"># by name</span>
+open reports/report.html                <span class="c"># view report</span>
+
+<span class="c"># --- add an API ---</span>
+python scripts/new_api.py --name &lt;name&gt; --method GET --base-url &lt;url&gt; --path &lt;path&gt;
+pytest -m &lt;name&gt;
+
+<span class="c"># --- debug ---</span>
+LOG_LEVEL=DEBUG pytest &lt;file&gt;::&lt;test&gt; -v &amp;&amp; cat logs/api_main.log</pre>
+
+<table>
+<tr><th>Layer marker</th><th>Meaning</th></tr>
+<tr><td><code>smoke</code></td><td>Is it up? Status, content type, body</td></tr>
+<tr><td><code>contract</code></td><td>Schema, model, keys, types</td></tr>
+<tr><td><code>functional</code></td><td>Field business rules</td></tr>
+<tr><td><code>integrity</code></td><td>Cross-field rules, golden values</td></tr>
+<tr><td><code>negative</code></td><td>Bad input / broken payloads</td></tr>
+<tr><td><code>perf</code></td><td>Speed, size, repeatability, headers</td></tr>
+<tr><td><code>registry</code></td><td>Generic auto-generated checks</td></tr>
+</table>
+
+<table>
+<tr><th>Golden rule</th></tr>
+<tr><td><b>Adding an API = adding files.</b> If you find yourself editing <code>core/</code>, <code>utils/</code> or <code>tests/common/</code> to support one API, stop. That code belongs in that API's own folders.</td></tr>
+</table>
+</section>
+
+</body>
+</html>
